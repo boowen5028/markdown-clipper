@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Markdown Clipper</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1 class="title">📋 Markdown Clipper</h1>
+    </header>
+
+    <div class="mode-selector">
+      <button class="mode-btn active" data-mode="smart">智能正文</button>
+      <button class="mode-btn" data-mode="full">完整页面</button>
+      <button class="mode-btn" data-mode="selection">选中内容</button>
+    </div>
+
+    <div class="preview-section">
+      <h3 class="section-title">预览</h3>
+      <div class="preview-content" id="preview">
+        <p class="placeholder">正在提取内容...</p>
+      </div>
+    </div>
+
+    <div class="options-section">
+      <div class="option-group">
+        <label for="filename">文件名</label>
+        <input type="text" id="filename" placeholder="自动提取的标题">
+      </div>
+      <div class="option-group">
+        <label for="tags">标签（逗号分隔）</label>
+        <input type="text" id="tags" placeholder="标签1, 标签2">
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-secondary" id="copyBtn">复制到剪贴板</button>
+      <button class="btn btn-primary" id="downloadBtn">下载 .md 文件</button>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
