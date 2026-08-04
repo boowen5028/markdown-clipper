@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Markdown Clipper",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "description": "将网页内容高质量转换为标准 Markdown 格式，供各类 AI 知识库和笔记工具使用",
   "permissions": [
     "activeTab",

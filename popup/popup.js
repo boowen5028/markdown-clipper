@@ -49,9 +49,8 @@ function extractContent() {
           extractedMarkdown = response.markdown;
           pageMetadata = response.metadata || {};
 
-          if (pageMetadata.title) {
-            document.getElementById('filename').value = pageMetadata.title;
-          }
+          // 预设文件名：发布日期 + 标题（便于检索）
+          document.getElementById('filename').value = buildDefaultFilename(pageMetadata);
 
           const preview = response.markdown.substring(0, 600);
           showPreview('success', preview);
@@ -107,28 +106,33 @@ function downloadMarkdown() {
 
 function buildFullMarkdown() {
   const now = new Date();
-  const ts = now.toISOString();
   const dateStr = now.toLocaleString('zh-CN', { year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' });
-  const tags = document.getElementById('tags').value;
-
-  let fm = '---\n';
-  fm += 'title: "' + (pageMetadata.title || '无标题').replace(/"/g, '\\"') + '"\n';
-  fm += 'source: "' + (pageMetadata.url || '') + '"\n';
-  fm += 'clipped_at: "' + ts + '"\n';
-  if (tags) {
-    const tagList = tags.split(',').map(t => t.trim()).filter(Boolean);
-    fm += 'tags: [' + tagList.map(t => '"' + t.replace(/"/g, '\\"') + '"').join(', ') + ']\n';
-  }
-  fm += 'domain: "' + (pageMetadata.domain || '') + '"\n';
-  fm += '---\n\n';
 
   let body = '# ' + (pageMetadata.title || '无标题') + '\n\n';
+
+  // ===== 引用块：来源元信息 =====
   body += '> **来源**: ' + (pageMetadata.url ? '[' + (pageMetadata.domain || pageMetadata.url) + '](' + pageMetadata.url + ')' : '未知') + '\n';
-  body += '> **剪藏时间**: ' + dateStr + '\n\n';
+
+  // 微信公众号专用元数据
+  if (pageMetadata.account) {
+    body += '> **公众号**: ' + pageMetadata.account + '\n';
+  }
+  if (pageMetadata.author) {
+    body += '> **作者**: ' + pageMetadata.author + '\n';
+  }
+  if (pageMetadata.publishTime) {
+    body += '> **发布时间**: ' + pageMetadata.publishTime + '\n';
+  }
+  if (pageMetadata.isOriginal) {
+    body += '> **原创**: 是\n';
+  }
+
+  body += '>\n'; // 空行分隔
+
   body += '---\n\n';
   body += extractedMarkdown;
 
-  return fm + body;
+  return body;
 }
 
 function showNotification(msg, type) {
@@ -145,4 +149,32 @@ function escapeHtml(s) {
 
 function sanitizeFilename(s) {
   return s.replace(/[\/\\?%*:|"<>]/g, '-').substring(0, 200);
+}
+
+// 构造默认文件名：发布日期 + 标题
+// 微信文章有发布时间 → 用发布时间；其他页面 → 用剪藏当天日期
+// 格式：2026-08-03 永泰数能交付G4扩容工程重卡充电项目.md
+function buildDefaultFilename(meta) {
+  const title = (meta && meta.title ? meta.title : 'untitled').trim();
+  let dateStr = formatPublishDate(meta && meta.publishTime);
+  if (!dateStr) {
+    const now = new Date();
+    dateStr = now.getFullYear() + '-' +
+      String(now.getMonth() + 1).padStart(2, '0') + '-' +
+      String(now.getDate()).padStart(2, '0');
+  }
+  return dateStr + ' ' + title;
+}
+
+// 把 "2026年8月3日 11:08" 或 "2026年8月3日" 转为 "2026-08-03"
+function formatPublishDate(publishTime) {
+  if (!publishTime) return '';
+  const m = String(publishTime).match(/(\d{4})年(\d{1,2})月(\d{1,2})日/);
+  if (m) {
+    const y = m[1];
+    const mo = m[2].padStart(2, '0');
+    const d = m[3].padStart(2, '0');
+    return y + '-' + mo + '-' + d;
+  }
+  return '';
 }
